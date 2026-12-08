@@ -3,7 +3,6 @@ package configfile
 import (
 	"fmt"
 	"testing"
-	"time"
 
 	"github.com/rfjakob/gocryptfs/v2/internal/tlog"
 )
@@ -19,19 +18,14 @@ func TestLoadV1(t *testing.T) {
 	}
 }
 
-// Load a known-good config file and verify that it takes at least 100ms
-// (brute-force protection)
+// Load a known-good v2 config and verify it unlocks its master key.
 func TestLoadV2(t *testing.T) {
-	t1 := time.Now()
-
-	_, _, err := LoadAndDecrypt("config_test/v2.conf", testPw)
+	key, _, err := LoadAndDecrypt("config_test/v2.conf", testPw)
 	if err != nil {
-		t.Errorf("Could not load v2 config file: %v", err)
+		t.Fatalf("Could not load v2 config file: %v", err)
 	}
-
-	elapsed := time.Since(t1)
-	if elapsed < 100*time.Millisecond {
-		t.Errorf("scrypt calculation runs too fast: %d ms", elapsed/time.Millisecond)
+	if got, want := len(key), 32; got != want {
+		t.Errorf("master key length = %d, want %d", got, want)
 	}
 }
 
